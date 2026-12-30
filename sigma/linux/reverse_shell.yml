@@ -1,0 +1,22 @@
+title: Reverse shell through /dev/tcp
+id: 92e0b478-3fa7-5891-b5cf-2f910b70352d
+name: reverse_shell
+status: experimental
+description: A command line used the /dev/tcp feature of bash. auditd hex-encodes such arguments, so they
+  must be decoded first.
+author: siem-detection-lab
+date: '2026-12-30'
+tags:
+  - attack.execution
+  - attack.t1059.004
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: lab_exec
+    command_line|contains: /dev/tcp/
+  condition: selection
+falsepositives:
+  - Shell scripts that test ports with /dev/tcp
+level: critical

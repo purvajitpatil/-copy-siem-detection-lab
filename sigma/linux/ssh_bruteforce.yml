@@ -1,0 +1,86 @@
+title: SSH failed password
+id: e13fee64-ee85-5bbf-80e8-31c75e6aeafe
+name: ssh_failed
+status: experimental
+description: Building block for a correlation. Not an alert on its own.
+author: siem-detection-lab
+date: '2026-12-30'
+tags:
+  - attack.credential-access
+  - attack.t1110
+logsource:
+  product: linux
+  service: sshd
+detection:
+  selection:
+    action: failed
+  condition: selection
+level: informational
+---
+title: SSH accepted login
+id: a546234b-a4c4-5ccb-b336-8b415a619979
+name: ssh_accepted
+status: experimental
+description: Building block for a correlation. Not an alert on its own.
+author: siem-detection-lab
+date: '2026-12-30'
+tags:
+  - attack.initial-access
+  - attack.t1078
+logsource:
+  product: linux
+  service: sshd
+detection:
+  selection:
+    action: accepted
+  condition: selection
+level: informational
+---
+title: SSH brute force from one source
+id: 3d5d6479-ee3e-56c1-91a4-4db3658d592d
+name: ssh_bruteforce
+status: experimental
+description: Eight or more failed SSH passwords from one address within two minutes.
+author: siem-detection-lab
+date: '2026-12-30'
+tags:
+  - attack.credential-access
+  - attack.t1110.001
+correlation:
+  type: event_count
+  rules:
+    - ssh_failed
+  group-by:
+    - src_ip
+  timespan: 2m
+  condition:
+    gte: 8
+falsepositives:
+  - Automation using an old password
+  - Many users behind one NAT address
+level: medium
+---
+title: SSH login after brute force
+id: 7c982bf4-fbba-513e-a35c-f8cbbbf2637c
+name: ssh_bruteforce_success
+status: experimental
+description: A successful login from an address that was just brute forcing. Treat as a likely compromised
+  account.
+author: siem-detection-lab
+date: '2026-12-30'
+tags:
+  - attack.credential-access
+  - attack.initial-access
+  - attack.t1110.001
+  - attack.t1078
+correlation:
+  type: temporal_ordered
+  rules:
+    - ssh_bruteforce
+    - ssh_accepted
+  group-by:
+    - src_ip
+  timespan: 10m
+falsepositives:
+  - A user who finally typed the right password
+level: high

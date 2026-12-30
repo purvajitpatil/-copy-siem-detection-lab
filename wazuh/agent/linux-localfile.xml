@@ -1,0 +1,10 @@
+<!-- Linux agent: merge into /var/ossec/etc/ossec.conf, inside <ossec_config>.
+     Skip any entry that your agent already has. -->
+<localfile>
+  <log_format>audit</log_format>
+  <location>/var/log/audit/audit.log</location>
+</localfile>
+<localfile>
+  <log_format>syslog</log_format>
+  <location>/var/log/auth.log</location>
+</localfile>

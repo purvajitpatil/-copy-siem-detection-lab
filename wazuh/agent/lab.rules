@@ -1,0 +1,12 @@
+## auditd rules for the Linux lab VM.
+## Copy to /etc/audit/rules.d/lab.rules, then run: sudo augenrules --load
+## auid>=1000 limits these to activity that began with a real user login.
+
+-a always,exit -F arch=b64 -S execve -F auid>=1000 -F auid!=unset -k lab_exec
+-a always,exit -F arch=b64 -F path=/etc/shadow -F perm=r -F auid>=1000 -F auid!=unset -k lab_shadow
+-w /etc/crontab -p wa -k lab_cron
+-w /etc/cron.d/ -p wa -k lab_cron
+-w /var/spool/cron/ -p wa -k lab_cron
+-w /root/.ssh/ -p wa -k lab_sshkeys
+## Add one line per user you want to watch. The folder must already exist.
+# -w /home/YOUR_USER/.ssh/ -p wa -k lab_sshkeys

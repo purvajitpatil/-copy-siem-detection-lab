@@ -1,0 +1,149 @@
+<!--
+  SIEM Detection Lab: custom Wazuh rules (IDs 100100-100299)
+  Install to: /var/ossec/etc/rules/siem_lab_rules.xml on the manager.
+
+  Already covered by Wazuh's own rules, so deliberately NOT rewritten here:
+    5763   SSH brute force from one source
+    40112  Several authentication failures followed by a success
+
+  Windows note: Wazuh keeps doubled backslashes in event channel fields, so
+  path patterns use \\+ (one or more backslashes).
+-->
+
+<group name="siem_lab,linux,">
+
+  <!-- different_user compares each earlier failure with the current user. It does
+       not count distinct users, so this approximates the Sigma value_count rule. -->
+  <rule id="100100" level="11" frequency="6" timeframe="300">
+    <if_matched_sid>5760</if_matched_sid>
+    <same_source_ip />
+    <different_user />
+    <description>SSH password spray: $(srcip) failed against several accounts</description>
+    <mitre><id>T1110.003</id></mitre>
+    <group>authentication_failures,</group>
+  </rule>
+
+  <rule id="100110" level="12">
+    <if_sid>5402</if_sid>
+    <field name="command" type="pcre2">(?i)(find\s.*-exec\s+(/usr)?(/bin/)?(ba|da|z)?sh\b|vim?\s.*-c\s*:?!|awk\s.*system\(|(python3?|perl)\s.*(os\.system|pty\.spawn|exec).*sh\b|env\s+(/usr)?(/bin/)?(ba|da|z)?sh\b)</field>
+    <description>Sudo shell escape by $(srcuser): $(command)</description>
+    <mitre><id>T1548.003</id></mitre>
+  </rule>
+
+  <rule id="100120" level="12">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">^lab_shadow$</field>
+    <field name="audit.exe" type="pcre2" negate="yes">^/usr/(s?bin/(sudo|su|passwd|chage|unix_chkpwd|sshd|login|useradd|usermod|userdel))$</field>
+    <description>/etc/shadow read by unexpected program $(audit.exe)</description>
+    <mitre><id>T1003.008</id></mitre>
+  </rule>
+
+  <rule id="100121" level="10">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">^lab_cron$</field>
+    <field name="audit.exe" type="pcre2" negate="yes">^/usr/bin/(dpkg|rpm)$</field>
+    <description>Cron configuration changed by $(audit.exe)</description>
+    <mitre><id>T1053.003</id></mitre>
+  </rule>
+
+  <rule id="100122" level="10">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">^lab_sshkeys$</field>
+    <regex type="pcre2">name="[^"]*authorized_keys"</regex>
+    <description>SSH authorized_keys changed by $(audit.exe)</description>
+    <mitre><id>T1098.004</id></mitre>
+  </rule>
+
+  <!-- auditd hex-encodes any argument that contains a space, so a plain search
+       for /dev/tcp/ misses the usual reverse shell. 2F6465762F7463702F is the
+       hex form of /dev/tcp/. -->
+  <rule id="100130" level="14">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">^lab_exec$</field>
+    <regex type="pcre2">type=EXECVE.*(/dev/tcp/|2F6465762F7463702F)</regex>
+    <description>Possible reverse shell: /dev/tcp used in a command line</description>
+    <mitre><id>T1059.004</id></mitre>
+  </rule>
+
+  <rule id="100131" level="13">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">^lab_exec$</field>
+    <regex type="pcre2">type=EXECVE.*a0="[^"]*systemctl" a1="(stop|disable|mask)" (a2="--now" )?a\d="(auditd|wazuh-agent|rsyslog)(\.service)?"</regex>
+    <description>Logging or monitoring service stopped from the command line</description>
+    <!-- T1562.001 became T1685 in newer ATT&CK versions. Wazuh 4.14 still ships the old ID. -->
+    <mitre><id>T1562.001</id></mitre>
+  </rule>
+
+  <rule id="100140" level="10">
+    <if_sid>2946</if_sid>
+    <field name="group" type="pcre2">^(sudo|wheel|admin)$</field>
+    <description>User $(dstuser) added to admin group $(group)</description>
+    <mitre><id>T1098</id></mitre>
+  </rule>
+
+  <rule id="100141" level="14">
+    <if_sid>5902</if_sid>
+    <field name="uid">^0$</field>
+    <description>New account created with UID 0 (root equivalent)</description>
+    <mitre><id>T1136.001</id></mitre>
+  </rule>
+
+</group>
+
+<group name="siem_lab,windows,">
+
+  <rule id="100200" level="13">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\+(powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s-e(c|n[a-z]*)?\s+["']?[A-Za-z0-9+/=]{20,}</field>
+    <options>no_full_log</options>
+    <description>PowerShell run with an encoded command</description>
+    <mitre><id>T1059.001</id><id>T1027</id></mitre>
+  </rule>
+
+  <rule id="100201" level="14">
+    <if_group>sysmon_event_10</if_group>
+    <field name="win.eventdata.targetImage" type="pcre2">(?i)\\+lsass\.exe$</field>
+    <field name="win.eventdata.grantedAccess" type="pcre2">(?i)^0x(1010|1410|1438|143a|1fffff)$</field>
+    <field name="win.eventdata.sourceImage" type="pcre2" negate="yes">(?i)^C:\\+(Program Files( \(x86\))?\\+|ProgramData\\+Microsoft\\+Windows Defender\\+|Windows\\+System32\\+(csrss|wininit|svchost)\.exe$)</field>
+    <options>no_full_log</options>
+    <description>LSASS memory opened by $(win.eventdata.sourceImage)</description>
+    <mitre><id>T1003.001</id></mitre>
+  </rule>
+
+  <rule id="100202" level="14">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.parentImage" type="pcre2">(?i)\\+(winword|excel|powerpnt|outlook)\.exe$</field>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\+(cmd|powershell|pwsh|wscript|cscript|mshta|rundll32|regsvr32)\.exe$</field>
+    <options>no_full_log</options>
+    <description>Office application started $(win.eventdata.image)</description>
+    <mitre><id>T1204.002</id><id>T1566.001</id></mitre>
+  </rule>
+
+  <rule id="100203" level="14">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(vssadmin.*delete\s+shadows|wmic.*shadowcopy\s+delete|wbadmin.*delete\s+catalog)</field>
+    <options>no_full_log</options>
+    <description>Volume shadow copies or backups deleted (ransomware precursor)</description>
+    <mitre><id>T1490</id></mitre>
+  </rule>
+
+  <rule id="100204" level="13">
+    <if_group>sysmon_event_13</if_group>
+    <field name="win.eventdata.targetObject" type="pcre2">(?i)\\+CurrentVersion\\+Run(Once)?\\+</field>
+    <field name="win.eventdata.details" type="pcre2">(?i)\\+(AppData\\+Local\\+Temp|Users\\+Public|Windows\\+Temp)\\+</field>
+    <options>no_full_log</options>
+    <description>Run key points to a user-writable folder: $(win.eventdata.details)</description>
+    <mitre><id>T1547.001</id></mitre>
+  </rule>
+
+  <rule id="100205" level="13">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\+schtasks\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)/create.*(\\+AppData\\+|\\+Users\\+Public\\+|\\+Windows\\+Temp\\+)</field>
+    <options>no_full_log</options>
+    <description>Scheduled task created that runs from a user-writable folder</description>
+    <mitre><id>T1053.005</id></mitre>
+  </rule>
+
+</group>

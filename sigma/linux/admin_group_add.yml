@@ -1,0 +1,24 @@
+title: User added to an admin group
+id: a7104164-561a-5164-bf1b-34d75123f86a
+name: admin_group_add
+status: experimental
+description: An account was added to sudo, wheel or admin.
+author: siem-detection-lab
+date: '2026-12-30'
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1098.007
+logsource:
+  product: linux
+  service: usermod
+detection:
+  selection:
+    group:
+      - sudo
+      - wheel
+      - admin
+  condition: selection
+falsepositives:
+  - New administrator being set up
+level: medium

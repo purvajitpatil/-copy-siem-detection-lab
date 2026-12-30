@@ -1,0 +1,37 @@
+title: LSASS memory access
+id: 8f4bfd4b-9ec4-536b-94f3-da06e7e49212
+name: lsass_access
+status: experimental
+description: A process opened LSASS with rights that allow reading its memory, as credential dumping tools
+  do.
+author: siem-detection-lab
+date: '2026-12-30'
+tags:
+  - attack.credential-access
+  - attack.t1003.001
+logsource:
+  product: windows
+  category: process_access
+detection:
+  selection:
+    TargetImage|endswith: \lsass.exe
+    GrantedAccess:
+      - '0x1010'
+      - '0x1410'
+      - '0x1438'
+      - '0x143a'
+      - '0x1fffff'
+  filter_system:
+    SourceImage|endswith:
+      - \System32\csrss.exe
+      - \System32\wininit.exe
+      - \System32\svchost.exe
+  filter_security:
+    SourceImage|startswith:
+      - C:\Program Files\
+      - C:\Program Files (x86)\
+      - C:\ProgramData\Microsoft\Windows Defender\
+  condition: selection and not 1 of filter_*
+falsepositives:
+  - Security products in unusual folders
+level: high

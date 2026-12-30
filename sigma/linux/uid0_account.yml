@@ -1,0 +1,20 @@
+title: New account with UID 0
+id: 06612fcd-a520-5e2d-bc9b-9a2e8932b3a9
+name: uid0_account
+status: experimental
+description: A new account was created with UID 0, which makes it equal to root whatever its name is.
+author: siem-detection-lab
+date: '2026-12-30'
+tags:
+  - attack.persistence
+  - attack.t1136.001
+logsource:
+  product: linux
+  service: useradd
+detection:
+  selection:
+    uid: '0'
+  condition: selection
+falsepositives:
+  - None expected
+level: critical

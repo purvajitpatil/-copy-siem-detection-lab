@@ -1,0 +1,22 @@
+title: Logging or monitoring service stopped
+id: b0730d9c-4ff3-5939-aa7d-c99ea303b82c
+name: logging_disabled
+status: experimental
+description: systemctl was used to stop, disable or mask a logging or monitoring service.
+author: siem-detection-lab
+date: '2026-12-30'
+tags:
+  - attack.defense-impairment
+  - attack.t1685
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: lab_exec
+    command_line|re: systemctl (stop|disable|mask) (--now )?(auditd|wazuh-agent|rsyslog)(\.service)?(
+      |$)
+  condition: selection
+falsepositives:
+  - Planned maintenance
+level: high

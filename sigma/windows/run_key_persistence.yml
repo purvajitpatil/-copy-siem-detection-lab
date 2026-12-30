@@ -1,0 +1,28 @@
+title: Run key points to a user-writable folder
+id: e73f882e-f971-57aa-929c-b1d7c8b9b67c
+name: run_key_persistence
+status: experimental
+description: An autostart registry value points to a folder where a normal user can write.
+author: siem-detection-lab
+date: '2026-12-30'
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1547.001
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  selection_key:
+    TargetObject|contains:
+      - \CurrentVersion\Run\
+      - \CurrentVersion\RunOnce\
+  selection_path:
+    Details|contains:
+      - \AppData\Local\Temp\
+      - \Users\Public\
+      - \Windows\Temp\
+  condition: all of selection_*
+falsepositives:
+  - Badly packaged software
+level: high

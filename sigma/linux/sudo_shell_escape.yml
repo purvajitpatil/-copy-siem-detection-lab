@@ -1,0 +1,22 @@
+title: Sudo shell escape
+id: 1326ec37-cb90-5498-ab75-b6e8fd8a8e80
+name: sudo_shell_escape
+status: experimental
+description: Sudo used to run a tool in a way that opens a root shell, such as find -exec or a vim command.
+author: siem-detection-lab
+date: '2026-12-30'
+tags:
+  - attack.privilege-escalation
+  - attack.t1548.003
+logsource:
+  product: linux
+  service: sudo
+detection:
+  selection_root:
+    run_as: root
+  selection_escape:
+    command|re: (find\s.*-exec\s+(/usr)?(/bin/)?(ba|da|z)?sh\b|vim?\s.*-c\s*:?!|awk\s.*system\(|(python3?|perl)\s.*(os\.system|pty\.spawn|exec).*sh\b|env\s+(/usr)?(/bin/)?(ba|da|z)?sh\b)
+  condition: selection_root and selection_escape
+falsepositives:
+  - Admin scripts that call sh through find -exec
+level: high

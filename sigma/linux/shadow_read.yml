@@ -1,0 +1,33 @@
+title: Shadow file read by unexpected program
+id: b250ccf8-5ec2-5fe8-a245-e2f3ecb7215f
+name: shadow_read
+status: experimental
+description: A program other than the normal login and account tools opened /etc/shadow. Needs the lab_shadow
+  audit rule.
+author: siem-detection-lab
+date: '2026-12-30'
+tags:
+  - attack.credential-access
+  - attack.t1003.008
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: lab_shadow
+  filter_expected:
+    exe|endswith:
+      - /sudo
+      - /su
+      - /passwd
+      - /chage
+      - /unix_chkpwd
+      - /sshd
+      - /login
+      - /useradd
+      - /usermod
+      - /userdel
+  condition: selection and not filter_expected
+falsepositives:
+  - Backup or configuration management agents
+level: high

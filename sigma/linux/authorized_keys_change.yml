@@ -1,0 +1,24 @@
+title: SSH authorized_keys changed
+id: efc5e48f-2079-5693-a164-da0ed65882f4
+name: authorized_keys_change
+status: experimental
+description: An authorized_keys file was written, which can give an attacker lasting access. Needs the
+  lab_sshkeys audit rule.
+author: siem-detection-lab
+date: '2026-12-30'
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.t1098.004
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: lab_sshkeys
+    path|endswith: /authorized_keys
+  condition: selection
+falsepositives:
+  - Users adding their own keys
+  - Configuration management
+level: medium

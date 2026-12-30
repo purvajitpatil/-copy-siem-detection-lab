@@ -1,0 +1,26 @@
+title: Cron configuration changed
+id: 80289a3e-cd61-584e-808b-3d3df80d72a1
+name: cron_persistence
+status: experimental
+description: A cron file was written outside the package manager. Needs the lab_cron audit rule.
+author: siem-detection-lab
+date: '2026-12-30'
+tags:
+  - attack.persistence
+  - attack.privilege-escalation
+  - attack.execution
+  - attack.t1053.003
+logsource:
+  product: linux
+  service: auditd
+detection:
+  selection:
+    key: lab_cron
+  filter_packages:
+    exe|endswith:
+      - /dpkg
+      - /rpm
+  condition: selection and not filter_packages
+falsepositives:
+  - Administrators editing cron jobs
+level: medium

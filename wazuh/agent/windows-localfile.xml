@@ -1,0 +1,6 @@
+<!-- Windows agent: merge into C:\Program Files (x86)\ossec-agent\ossec.conf,
+     inside <ossec_config>. Install Sysmon first. -->
+<localfile>
+  <location>Microsoft-Windows-Sysmon/Operational</location>
+  <log_format>eventchannel</log_format>
+</localfile>
