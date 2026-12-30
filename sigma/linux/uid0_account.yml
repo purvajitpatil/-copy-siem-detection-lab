@@ -13,7 +13,7 @@ logsource:
   service: useradd
 detection:
   selection:
-    uid: '0'
+    uid: 0
   condition: selection
 falsepositives:
   - None expected

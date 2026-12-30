@@ -10,6 +10,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
+CORRELATED = {"ssh_bruteforce", "ssh_bruteforce_success", "ssh_password_spray"}
 FIRED = re.compile(r"^\s+id: '(\d+)'", re.MULTILINE)
 
 
@@ -33,14 +34,24 @@ def main():
         attack = rules_fired(container, ROOT / "samples" / name / "attack.log")
         benign = rules_fired(container, ROOT / "samples" / name / "benign.log")
         noisy = sorted(expected_ids & set(benign))
-        good = str(rule_id) in attack and not noisy
+        # Correlations alert once per burst. Every other attack line must alert by itself.
+        hit = str(rule_id) in attack if name in CORRELATED else set(attack) == {str(rule_id)}
+        good = hit and not noisy
         failures += not good
         print(f"{'PASS' if good else 'FAIL'}  {name:<24} expected {rule_id}  "
               f"attack fired {attack}  benign fired {benign}")
         if not good:
             print(f"::error title=Wazuh {name}::expected {rule_id}, attack fired {attack}, benign fired {benign}")
-    print(f"{len(cases) - failures} of {len(cases)} detections passed on the Wazuh engine")
-    print(f"::notice title=Wazuh engine::{len(cases) - failures} of {len(cases)} detections passed")
+    # Assert the full intrusion, because rules can hide each other when chained.
+    scenario = rules_fired(container, ROOT / "samples/scenario_linux_intrusion.log")
+    chain = ["5763", "40112", "100110", "100120", "100122", "100141", "100131"]
+    seen = [r for r in scenario if r in expected_ids]
+    print(f"{'PASS' if seen == chain else 'FAIL'}  intrusion scenario fired {seen}")
+    if seen != chain:
+        failures += 1
+        print(f"::error title=Wazuh scenario::expected {chain}, got {seen}")
+    total = len(cases) + 1
+    print(f"::notice title=Wazuh engine::{total - failures} of {total} checks passed")
     sys.exit(bool(failures))
 
 

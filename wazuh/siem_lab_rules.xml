@@ -23,8 +23,10 @@
     <group>authentication_failures,</group>
   </rule>
 
+  <!-- 5403 is "first time user executed sudo". Without it as a parent, an
+       attacker's first sudo command would never reach this rule. -->
   <rule id="100110" level="12">
-    <if_sid>5402</if_sid>
+    <if_sid>5402,5403</if_sid>
     <field name="command" type="pcre2">(?i)(find\s.*-exec\s+(/usr)?(/bin/)?(ba|da|z)?sh\b|vim?\s.*-c\s*:?!|awk\s.*system\(|(python3?|perl)\s.*(os\.system|pty\.spawn|exec).*sh\b|env\s+(/usr)?(/bin/)?(ba|da|z)?sh\b)</field>
     <description>Sudo shell escape by $(srcuser): $(command)</description>
     <mitre><id>T1548.003</id></mitre>
