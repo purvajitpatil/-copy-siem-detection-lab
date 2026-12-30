@@ -44,9 +44,10 @@ def main():
             print(f"::error title=Wazuh {name}::expected {rule_id}, attack fired {attack}, benign fired {benign}")
     # Assert the full intrusion, because rules can hide each other when chained.
     scenario = rules_fired(container, ROOT / "samples/scenario_linux_intrusion.log")
-    chain = ["5763", "40112", "100110", "100120", "100122", "100141", "100131"]
-    seen = [r for r in scenario if r in expected_ids]
-    print(f"{'PASS' if seen == chain else 'FAIL'}  intrusion scenario fired {seen}")
+    # 40501 (user added after attacks, level 15) outranks 100141 when an attack came first.
+    chain = ["5763", "40112", "100110", "100120", "100122", "40501", "100131"]
+    seen = [r for r in scenario if r in expected_ids | {"40501"}]
+    print(f"{'PASS' if seen == chain else 'FAIL'}  intrusion scenario fired {seen}, all rules {scenario}")
     if seen != chain:
         failures += 1
         print(f"::error title=Wazuh scenario::expected {chain}, got {seen}")

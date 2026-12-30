@@ -25,7 +25,7 @@ An outside address guessed the password of the `deploy` account over SSH. The at
 | 10:02:20 | `sudo find . -exec /bin/sh` gives a root shell | 100110 | T1548.003 |
 | 10:02:51 | `/etc/shadow` read with `cat` | 100120 | T1003.008 |
 | 10:03:50 | Root's `authorized_keys` written with `tee` | 100122 | T1098.004 |
-| 10:04:22 | Account `sysupdate` created with UID 0 | 100141 | T1136.001 |
+| 10:04:22 | Account `sysupdate` created with UID 0 | 40501 (100141 if it happened alone) | T1136.001 |
 | 10:05:18 | `systemctl stop wazuh-agent` run | 100131 | T1685 |
 
 ## Analysis

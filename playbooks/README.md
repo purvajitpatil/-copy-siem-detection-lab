@@ -3,7 +3,7 @@
 | Playbook | Rules |
 |---|---|
 | [SSH account compromise](ssh-compromise.md) | 5763, 40112, 100100 |
-| [Linux post-exploitation](linux-post-exploitation.md) | 100110 to 100141 |
+| [Linux post-exploitation](linux-post-exploitation.md) | 100110 to 100141, 40501 |
 | [Windows endpoint alert](windows-endpoint.md) | 100200 to 100205 |
 
 ## Priority

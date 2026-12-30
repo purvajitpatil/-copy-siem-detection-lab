@@ -8,6 +8,12 @@ The first version of rule 100110 (sudo shell escape) was a child of Wazuh rule 5
 
 **Fix:** make 100110 a child of both 5402 and 5403. The first test was also too loose, because it passed when any line alerted. Now every attack line must alert.
 
+## A stronger built-in rule replaces the UID 0 alert
+
+On its own, creating a UID 0 account raises rule 100141 at level 14. In the full intrusion scenario it raises Wazuh's **40501**, "Attacks followed by the addition of an user", at level 15 instead. Wazuh reports one rule per event, and that one ranks higher.
+
+**Decision:** keep this behaviour, because the alert is more severe and the raw log still shows `UID=0`. The playbook lists both rules, and the scenario test expects 40501.
+
 ## auditd hides reverse shells in hex
 
 auditd hex-encodes any argument that contains a space. `bash -i >& /dev/tcp/...` is therefore logged as `62617368...`, and a search for `/dev/tcp/` finds nothing. The Wazuh rule also looks for the hex form, and the Python parser decodes arguments before matching.

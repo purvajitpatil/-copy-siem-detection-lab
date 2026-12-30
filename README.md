@@ -37,7 +37,7 @@ pip install -r requirements.txt
 python tools/detect.py samples/scenario_linux_intrusion.log
 ```
 
-It rebuilds a full intrusion from 18 log lines. The first alerts look like this:
+It rebuilds a full synthetic intrusion from 18 log lines. The first alerts look like this:
 
 ```text
 2026-12-28 10:00:35  MEDIUM    SSH brute force from one source  [T1110.001]
