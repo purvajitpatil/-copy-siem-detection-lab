@@ -1,0 +1,113 @@
+{
+  "name": "SIEM Detection Lab",
+  "domain": "enterprise-attack",
+  "versions": {
+    "layer": "4.5"
+  },
+  "description": "Techniques with at least one detection in this repo",
+  "techniques": [
+    {
+      "techniqueID": "T1003.001",
+      "score": 1,
+      "comment": "LSASS memory access"
+    },
+    {
+      "techniqueID": "T1003.008",
+      "score": 1,
+      "comment": "Shadow file read by unexpected program"
+    },
+    {
+      "techniqueID": "T1027",
+      "score": 1,
+      "comment": "PowerShell encoded command"
+    },
+    {
+      "techniqueID": "T1053.003",
+      "score": 1,
+      "comment": "Cron configuration changed"
+    },
+    {
+      "techniqueID": "T1053.005",
+      "score": 1,
+      "comment": "Scheduled task runs from a user-writable folder"
+    },
+    {
+      "techniqueID": "T1059.001",
+      "score": 1,
+      "comment": "PowerShell encoded command"
+    },
+    {
+      "techniqueID": "T1059.004",
+      "score": 1,
+      "comment": "Reverse shell through /dev/tcp"
+    },
+    {
+      "techniqueID": "T1078",
+      "score": 1,
+      "comment": "SSH login after brute force"
+    },
+    {
+      "techniqueID": "T1098.004",
+      "score": 1,
+      "comment": "SSH authorized_keys changed"
+    },
+    {
+      "techniqueID": "T1098.007",
+      "score": 1,
+      "comment": "User added to an admin group"
+    },
+    {
+      "techniqueID": "T1110.001",
+      "score": 2,
+      "comment": "SSH brute force from one source; SSH login after brute force"
+    },
+    {
+      "techniqueID": "T1110.003",
+      "score": 1,
+      "comment": "SSH password spray"
+    },
+    {
+      "techniqueID": "T1136.001",
+      "score": 1,
+      "comment": "New account with UID 0"
+    },
+    {
+      "techniqueID": "T1204.002",
+      "score": 1,
+      "comment": "Office application started a script host"
+    },
+    {
+      "techniqueID": "T1490",
+      "score": 1,
+      "comment": "Shadow copies or backups deleted"
+    },
+    {
+      "techniqueID": "T1547.001",
+      "score": 1,
+      "comment": "Run key points to a user-writable folder"
+    },
+    {
+      "techniqueID": "T1548.003",
+      "score": 1,
+      "comment": "Sudo shell escape"
+    },
+    {
+      "techniqueID": "T1566.001",
+      "score": 1,
+      "comment": "Office application started a script host"
+    },
+    {
+      "techniqueID": "T1685",
+      "score": 1,
+      "comment": "Logging or monitoring service stopped"
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#cfe8ff",
+      "#1f6feb"
+    ],
+    "minValue": 0,
+    "maxValue": 3
+  }
+}

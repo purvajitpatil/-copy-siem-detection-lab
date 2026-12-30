@@ -1,0 +1,7 @@
+Dec 28 10:00:00 lab-web01 sshd[2150]: Failed password for root from 203.0.113.50 port 40000 ssh2
+Dec 28 10:00:15 lab-web01 sshd[2150]: Failed password for asha from 203.0.113.50 port 40015 ssh2
+Dec 28 10:00:30 lab-web01 sshd[2150]: Failed password for deploy from 203.0.113.50 port 40030 ssh2
+Dec 28 10:00:45 lab-web01 sshd[2150]: Failed password for backup from 203.0.113.50 port 40045 ssh2
+Dec 28 10:01:00 lab-web01 sshd[2150]: Failed password for ravi from 203.0.113.50 port 40060 ssh2
+Dec 28 10:01:15 lab-web01 sshd[2150]: Failed password for git from 203.0.113.50 port 40075 ssh2
+Dec 28 10:01:30 lab-web01 sshd[2150]: Failed password for postgres from 203.0.113.50 port 40090 ssh2

@@ -1,0 +1,19 @@
+# One line per detection: Sigma rule name -> Wazuh rule ID that covers the same behaviour.
+# Each has samples/<name>/attack.log (must alert) and benign.log (must stay quiet).
+ssh_bruteforce: 5763            # built into Wazuh
+ssh_bruteforce_success: 40112   # built into Wazuh
+ssh_password_spray: 100100
+sudo_shell_escape: 100110
+shadow_read: 100120
+cron_persistence: 100121
+authorized_keys_change: 100122
+reverse_shell: 100130
+logging_disabled: 100131
+admin_group_add: 100140
+uid0_account: 100141
+powershell_encoded: 100200
+lsass_access: 100201
+office_child_process: 100202
+shadow_copy_delete: 100203
+run_key_persistence: 100204
+schtask_persistence: 100205

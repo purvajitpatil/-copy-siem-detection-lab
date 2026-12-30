@@ -1,0 +1,2 @@
+Dec 28 10:00:00 lab-web01 sudo:   asha : TTY=pts/0 ; PWD=/home/asha ; USER=root ; COMMAND=/usr/bin/find /var/log -name *.gz -delete
+Dec 28 10:00:09 lab-web01 sudo:   asha : TTY=pts/0 ; PWD=/home/asha ; USER=root ; COMMAND=/usr/bin/vim /etc/hosts
