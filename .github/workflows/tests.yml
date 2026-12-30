@@ -1,0 +1,54 @@
+name: detection tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sigma:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Lint Sigma rules
+        run: sigma check --fail-on-error --fail-on-issues sigma
+      - name: Test detections against the samples
+        run: python -m pytest -q
+      - name: Check that generated files are up to date
+        run: |
+          python tools/make_samples.py
+          python tools/coverage.py
+          git diff --exit-code
+
+  wazuh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyyaml
+      - name: Start a Wazuh manager with the lab rules
+        run: |
+          docker run -d --name wazuh-test wazuh/wazuh-manager:4.14.12
+          for i in $(seq 30); do
+            docker exec wazuh-test test -S /var/ossec/queue/sockets/logtest && break
+            sleep 5
+          done
+          docker cp wazuh/siem_lab_rules.xml wazuh-test:/var/ossec/etc/rules/siem_lab_rules.xml
+          docker exec wazuh-test chown wazuh:wazuh /var/ossec/etc/rules/siem_lab_rules.xml
+          # logtest cannot create real Windows event channel input. In this throwaway
+          # container only, let the base Windows rule accept the same event as plain JSON.
+          docker exec wazuh-test sed -i '/<rule id="60000"/,/<\/rule>/{/<category>/d;s/windows_eventchannel/json/}' \
+            /var/ossec/ruleset/rules/0575-win-base_rules.xml
+          docker exec wazuh-test /var/ossec/bin/wazuh-analysisd -t
+          docker exec wazuh-test /var/ossec/bin/wazuh-control restart
+          for i in $(seq 30); do
+            docker exec wazuh-test test -S /var/ossec/queue/sockets/logtest && break
+            sleep 5
+          done
+      - name: Replay the samples through wazuh-logtest
+        run: python tools/wazuh_check.py wazuh-test
